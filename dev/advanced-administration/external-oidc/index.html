@@ -691,6 +691,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../migration/upgrade-to-3.6/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Upgrade to 3.6
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2171,10 +2199,32 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#audience-and-token-purpose" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Audience and token purpose
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#multi-tenant-oidc" class="md-nav__link">
     <span class="md-ellipsis">
       
         Multi-tenant OIDC
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#group-matching" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Group matching
       
     </span>
   </a>
@@ -2435,6 +2485,34 @@
     
   
     Setup
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../observability/otel-json-stdout/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OTel JSON stdout
   
 
     
@@ -3305,10 +3383,32 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#audience-and-token-purpose" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Audience and token purpose
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#multi-tenant-oidc" class="md-nav__link">
     <span class="md-ellipsis">
       
         Multi-tenant OIDC
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#group-matching" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Group matching
       
     </span>
   </a>
@@ -3461,7 +3561,10 @@
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span><span class="nt">oidc</span><span class="p">:</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">    </span><span class="nt">issuerUrl</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;https://keycloak.example.com/realms/maas&quot;</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">    </span><span class="nt">clientId</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">maas-api</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">    </span><span class="nt">ttl</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">300</span><span class="w">  </span><span class="c1"># optional: JWKS cache TTL in seconds (default 300, minimum 30)</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">    </span><span class="nt">audience</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">maas-api</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">    </span><span class="nt">accessTokenPurposeClaim</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">token_use</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">    </span><span class="nt">accessTokenPurpose</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">access</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">    </span><span class="nt">ttl</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">300</span><span class="w">  </span><span class="c1"># optional: JWKS cache TTL in seconds (default 300, minimum 30)</span>
 </code></pre></div>
 <table>
 <thead>
@@ -3483,14 +3586,72 @@
 <td>OAuth2 client ID. Incoming tokens must carry an <code>azp</code> claim matching this value.</td>
 </tr>
 <tr>
+<td><code>audience</code></td>
+<td>No</td>
+<td>Exact value required as the token <code>aud</code> string or as one element of its <code>aud</code> array. Required for delegated Grid administration.</td>
+</tr>
+<tr>
+<td><code>accessTokenPurposeClaim</code></td>
+<td>No</td>
+<td>Simple claim name carrying the access-token purpose, such as <code>token_use</code>. Must be set with <code>accessTokenPurpose</code>; required for delegated Grid administration.</td>
+</tr>
+<tr>
+<td><code>accessTokenPurpose</code></td>
+<td>No</td>
+<td>Exact value required in <code>accessTokenPurposeClaim</code>. Must be set with <code>accessTokenPurposeClaim</code>; required for delegated Grid administration.</td>
+</tr>
+<tr>
 <td><code>ttl</code></td>
 <td>No</td>
 <td>JWKS cache duration in seconds (default <code>300</code>, minimum <code>30</code>).</td>
+</tr>
+<tr>
+<td><code>clientSecretRef</code></td>
+<td>No</td>
+<td><code>name</code> and <code>key</code> of a Secret in the tenant namespace holding the OIDC client secret for the consumer portal auth proxy. The tenant creates the Secret; ai-gateway-controller copies it next to the proxy and keeps the copy in sync. Register <code>https://&lt;MaaS gateway hostname&gt;/oauth2/callback</code> as the client's redirect URI.</td>
+</tr>
+<tr>
+<td><code>refreshInterval</code></td>
+<td>No</td>
+<td>How often the consumer portal auth proxy refreshes the session access token, for example <code>4m</code> (the default). Must be shorter than the identity provider's access token lifetime.</td>
 </tr>
 </tbody>
 </table>
 <p>The controller propagates this configuration to the tenant's gateway-level <code>maas-gateway-auth</code> AuthPolicy in the gateway namespace. OIDC is <strong>not</strong> configured by patching route-level auth policies.</p>
 <p>For <strong>legacy unmanaged tenants</strong> (not backed by an <code>AITenant</code>), configure <code>Tenant.spec.externalOIDC</code> with the same field semantics. During upgrade, existing <code>Tenant/default-tenant.spec.externalOIDC</code> values are migrated to <code>AITenant/models-as-a-service.spec.oidc</code> automatically.</p>
+<h3 id="audience-and-token-purpose">Audience and token purpose</h3>
+<p><code>audience</code> and the access-token-purpose fields provide different, complementary
+guarantees:</p>
+<ul>
+<li><code>audience</code> requires MaaS to be an intended recipient of the token. It rejects
+  otherwise valid tokens issued for another API or resource.</li>
+<li><code>accessTokenPurposeClaim</code> and <code>accessTokenPurpose</code> require the JWT to be an
+  access token rather than an ID token or another purpose-specific JWT. This
+  protects against token-type confusion when a provider, shared audience, or
+  misconfiguration allows more than one token type to carry the MaaS audience.</li>
+<li><code>clientId</code> (<code>azp</code>) binds the token to the configured OAuth client, while
+  <code>issuerUrl</code> (<code>iss</code>) binds it to the configured identity authority.</li>
+</ul>
+<p>In a standard OIDC deployment, an ID token normally has the OAuth client as its
+audience and an access token has the resource API as its audience. The purpose
+check is therefore defense in depth and an explicit provider contract: it fails
+closed if the configured purpose claim is missing or has the wrong value.</p>
+<p>The purpose fields have these limits:</p>
+<ul>
+<li>They check a <strong>JWT payload claim</strong>, not the JOSE header. If a provider only
+  expresses token type in the header, such as a header-only <code>typ</code> value, MaaS
+  cannot enforce it with these fields; the provider must emit an equivalent
+  mapper-controlled payload claim.</li>
+<li>The claim must be controlled by the IdP. A user-editable profile field or
+  client-controlled value provides no security guarantee.</li>
+<li>The check does not replace signature, expiry, issuer, audience, or client
+  validation, and it does not provide revocation, freshness, organization-role
+  authorization, or theft protection.</li>
+</ul>
+<p>Delegated Grid administration requires both an explicit audience and a purpose
+claim/value pair. Legacy OIDC deployments may omit the optional fields during
+migration, but those tokens do not satisfy the delegated-administration token
+contract.</p>
 <p>See <a href="../../concepts/auth-modes/">Authentication Modes</a> for the full field alignment between <code>AITenant.spec.oidc</code> and <code>Tenant.spec.externalOIDC</code>, and <a href="../../reference/crds/ai-tenant/">AITenant CRD</a> for the authoritative schema.</p>
 <h3 id="multi-tenant-oidc">Multi-tenant OIDC</h3>
 <p>Each <code>AITenant</code> can reference its own Gateway and OIDC provider. Tokens from one tenant's IdP are validated only against that tenant's gateway AuthPolicy — a token issued by tenant A's provider must not authenticate on tenant B's gateway.</p>
@@ -3507,8 +3668,29 @@
 <a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">    </span><span class="nt">clientId</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">team-a-client</span>
 <a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">    </span><span class="nt">ttl</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">60</span><span class="w">  </span><span class="c1"># team-a uses aggressive JWKS refresh</span>
 </code></pre></div>
-<p>Group names in <code>MaaSSubscription</code> and <code>MaaSAuthPolicy</code> resources must match the group claims in that tenant's OIDC tokens exactly.</p>
+<p>Subscription groups and model-policy groups for an organization must use qualified group values.</p>
 <p>See <a href="../../install/multi-tenant-setup/">Multi-Tenant Setup</a> and <a href="../../concepts/multi-tenancy/">Multi-Tenancy</a>.</p>
+<h3 id="group-matching">Group matching</h3>
+<p>A flat organization identity has an <code>org_id</code> claim beside its <code>groups</code> claim.
+The gateway sends verified token claims in an identity envelope.
+MaaS adds <code>&lt;org_id&gt;/</code> before each raw group for access checks.
+For example, <code>users</code> becomes <code>42c3e46f-2477-44d7-a85b-d3b43f6b31fa/users</code>.
+Use qualified group values in subscription and model policy rules.
+MaaS keeps the original case, spaces, slashes, and punctuation.
+MaaS reserves names that start with a canonical lowercase UUID and <code>/</code> for organization-qualified groups.
+Raw token groups must not use that reserved prefix, including when the token has <code>org_id</code>; MaaS rejects such tokens.
+The <code>/v1/me</code> endpoint returns the raw token groups.
+Flat group values must not be empty, and each value must be unique.
+The gateway accepts up to 128 groups. Each group can contain up to 256 bytes.
+Flat groups use the allowlist <code>[A-Za-z0-9:#._/ -]</code>.
+The gateway carries flat groups in the identity envelope.
+MaaS stores the qualified groups with an API key created from a flat identity.
+MaaS stores the qualified groups as PostgreSQL <code>TEXT[]</code> values.
+MaaS reuses those saved values and does not add the organization prefix again.
+The public API key response does not include the flag for exact matching.
+OIDC groups without organization claims and OpenShift groups also keep the allowlist <code>[A-Za-z0-9:#._/ -]</code>.
+MaaS still reserves names that start with a canonical lowercase UUID and <code>/</code>.
+MaaS uses the same allowlist for every authenticated group, so every group that can authenticate can also mint an API key.</p>
 <h2 id="authentication-evaluation-order">Authentication evaluation order</h2>
 <p>The gateway-level <code>maas-gateway-auth</code> AuthPolicy evaluates authenticators in priority order. A request succeeds when <strong>any</strong> matching authenticator validates the token:</p>
 <table>
@@ -3646,14 +3828,19 @@
 <td>MaaS external OIDC uses <strong>JWT bearer validation only</strong>. Tokens are validated against the IdP's public JWKS. No <code>client_secret</code> is required or stored at runtime. The <code>clientId</code> field is configuration, not a credential.</td>
 </tr>
 <tr>
-<td><strong>OAuth client binding (<code>azp</code> claim)</strong></td>
+<td><strong>Issuer and OAuth client binding (<code>iss</code>/<code>azp</code> claims)</strong></td>
 <td>MaaS controller (gateway AuthPolicy)</td>
-<td>The generated <code>maas-gateway-auth</code> AuthPolicy includes an <code>oidc-client-bound</code> rule that checks <code>auth.identity.azp == clientId</code>. Tokens issued to a different OAuth client are rejected with 403, even if they share the same issuer. An <code>has(auth.identity.azp)</code> guard ensures OpenShift TokenReview identities (which carry no <code>azp</code> claim) are unaffected.</td>
+<td>The generated <code>maas-gateway-auth</code> AuthPolicy requires <code>auth.identity.iss == issuerUrl</code> and <code>auth.identity.azp == clientId</code> for external JWTs. Tokens from another issuer or OAuth client are rejected with 403. OpenShift TokenReview identities use their existing user-object path and are not selected by this rule.</td>
 </tr>
 <tr>
-<td><strong>OIDC group claim sanitization</strong></td>
+<td><strong>Audience and token purpose (<code>aud</code>/purpose claim)</strong></td>
 <td>MaaS controller (gateway AuthPolicy)</td>
-<td>The <code>oidc-groups-safe</code> authorization rule rejects OIDC tokens whose <code>groups</code> claim contains characters outside <code>[A-Za-z0-9:._/-]</code>. This prevents malformed group names from reaching subscription selection or being serialized into identity headers. Ensure IdP group names match this pattern and your <code>MaaSSubscription</code> / <code>MaaSAuthPolicy</code> group entries.</td>
+<td>When configured, the same rule requires the intended <code>aud</code> value and configured access-token purpose. Delegated Grid administration requires both checks. Legacy OIDC deployments can omit these optional fields during migration.</td>
+</tr>
+<tr>
+<td><strong>OIDC group claim handling</strong></td>
+<td>MaaS controller (gateway AuthPolicy) + maas-api</td>
+<td>The gateway sends flat organization groups in the verified identity envelope. MaaS compares the qualified values without changing them. MaaS maps each group to <code>&lt;org_id&gt;/&lt;group&gt;</code>. <code>/v1/me</code> returns the raw groups. The gateway rejects empty or duplicate flat groups and groups longer than 256 bytes. OIDC groups without organization claims and OpenShift groups keep the allowlist <code>[A-Za-z0-9:#._/ -]</code>. MaaS reserves names that start with a canonical lowercase UUID and <code>/</code> for organization-qualified groups. MaaS uses the same allowlist for every authenticated group, so every group that can authenticate can also mint an API key. The gateway rejects client copies of <code>X-MaaS-Exact-Groups</code>.</td>
 </tr>
 <tr>
 <td><strong>SSRF on issuer URL</strong></td>
@@ -3703,7 +3890,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="July 24, 2026 16:23:16 UTC">July 24, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 6, 2026 10:28:52 UTC">November 6, 2026</span>
   </span>
 
     

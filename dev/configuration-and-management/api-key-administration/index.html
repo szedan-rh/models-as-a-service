@@ -691,6 +691,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../migration/upgrade-to-3.6/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Upgrade to 3.6
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1665,6 +1693,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#lifecycle-cleanup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Lifecycle Cleanup
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#bulk-key-revocation" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1673,8 +1712,30 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Bulk Key Revocation">
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#organization-association-and-subscription-names" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Organization Association and Subscription Names
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Organization Association and Subscription Names">
       <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#upgrade-and-rollback" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Upgrade and rollback
+      
+    </span>
+  </a>
+  
+</li>
         
           <li class="md-nav__item">
   <a href="#revoking-all-keys-for-a-user" class="md-nav__link">
@@ -2501,6 +2562,34 @@
     
   
     Setup
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../observability/otel-json-stdout/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OTel JSON stdout
   
 
     
@@ -3359,6 +3448,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#lifecycle-cleanup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Lifecycle Cleanup
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#bulk-key-revocation" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3367,8 +3467,30 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Bulk Key Revocation">
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#organization-association-and-subscription-names" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Organization Association and Subscription Names
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Organization Association and Subscription Names">
       <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#upgrade-and-rollback" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Upgrade and rollback
+      
+    </span>
+  </a>
+  
+</li>
         
           <li class="md-nav__item">
   <a href="#revoking-all-keys-for-a-user" class="md-nav__link">
@@ -3574,8 +3696,18 @@
 
 <h1 id="api-key-administration">API Key Administration</h1>
 <p>This guide covers administrative operations for managing API keys across the MaaS platform.</p>
+<h2 id="lifecycle-cleanup">Lifecycle Cleanup</h2>
+<p>Deleting an <code>AITenant</code> invalidates all of its API keys. Deleting a <code>MaaSSubscription</code> invalidates only keys bound to that subscription. These operations are performed through internal maas-api endpoints and are gated by Kubernetes finalizers, so a transient maas-api outage causes deletion to retry instead of leaving credentials usable.</p>
+<p>Lifecycle-invalidated rows, including regular and ephemeral keys, are soft-deleted with a 90-day retention period by default, matching the tenancy architecture decision record. Set <code>spec.apiKeys.deletionRetentionDays</code> on <code>MaasTenantConfig</code> for an operator-managed tenant, or set <code>API_KEY_DELETION_RETENTION_DAYS</code> on a standalone maas-api deployment. The regular internal cleanup CronJob still removes expired ephemeral keys after its 30-minute grace period, but never removes lifecycle-invalidated rows; those rows are physically removed only after the configured retention period. Active regular keys remain until manually revoked. Each lifecycle cleanup emits a structured audit log containing the tenant, scope, deleted-key count, timestamp, and controller initiator.</p>
 <h2 id="bulk-key-revocation">Bulk Key Revocation</h2>
-<p>Platform administrators can bulk revoke API keys by <strong>user</strong>, by <strong>subscription</strong>, or both. A <strong>dry-run</strong> mode is available to preview how many keys would be revoked before committing.</p>
+<p>Platform administrators can bulk revoke API keys by <strong>user</strong>, by <strong>subscription</strong>, or both. A verified SSO organization administrator can revoke another user's keys only within MaaS Subscriptions associated with an organization they administer; a username-only request is automatically constrained to that administered subscription set. A <strong>dry-run</strong> mode is available to preview how many keys would be revoked before committing.</p>
+<h2 id="organization-association-and-subscription-names">Organization Association and Subscription Names</h2>
+<p>API keys remain bound to the user who created them and to the <code>(MaaS Tenant, subscription name)</code> pair. MaaS does not add a runtime registry that distinguishes multiple incarnations of the same subscription name.</p>
+<p><code>MaaSSubscription.spec.organization.id</code> is an optional, non-empty string and a stable association for delegated administration. A legacy subscription can gain the field once, only after an administrator or provisioning process has verified that the existing keys and history really belong to that organization. After the field is set, it cannot be changed or removed. Omitting it preserves legacy behavior and grants no organization-administration permission. Organization administration does not grant inference access, API-key creation, or model access; owners and MaaSAuthPolicy subjects continue to control those paths independently. When set, the stable organization ID is the authoritative source for subscription-scoped <code>organization_id</code> telemetry; <code>tokenMetadata.organizationId</code> remains the legacy fallback.</p>
+<p>Subscription names must be unique and must not be reused or reassigned within a MaaS Tenant, especially when subscriptions from multiple organizations share that Tenant. Reusing a name can expose the previous subscription's remaining key metadata and revocation scope to the new organization administrators, and historical usage may remain associated with that name. MaaS documents this limitation but does not automatically detect or prevent name reuse. Before assigning an organization to a legacy subscription, verify its key and history association, revoke or migrate any unrelated keys, and retain an audit record of the adoption decision.</p>
+<h3 id="upgrade-and-rollback">Upgrade and rollback</h3>
+<p>Install the updated <code>MaaSSubscription</code> CRD before deploying a controller or API version that reads <code>spec.organization.id</code>. The optional field leaves existing unmarked subscriptions valid and does not change owner checks, model access, inference grants, or key bindings.</p>
+<p>For a supported rollback, roll back the controller or API workload while retaining the updated CRD. Older workloads ignore the organization field, and the association remains available if the deployment is rolled forward again. Do not replace the CRD with an older schema while association data must be preserved: an older schema can prune the field on later writes.</p>
 <h3 id="revoking-all-keys-for-a-user">Revoking All Keys for a User</h3>
 <p>Send a <code>POST</code> request to <code>/v1/api-keys/bulk-revoke</code> with the target username:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>curl<span class="w"> </span>-sS<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">&quot;</span><span class="si">${</span><span class="nv">MAAS_API_URL</span><span class="si">}</span><span class="s2">/maas-api/v1/api-keys/bulk-revoke&quot;</span><span class="w"> </span><span class="se">\</span>
@@ -3583,7 +3715,7 @@
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">&quot;Content-Type: application/json&quot;</span><span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">&#39;{&quot;username&quot;: &quot;alice&quot;}&#39;</span>
 </code></pre></div>
-<p>This updates the status of all API keys belonging to the specified user to <code>revoked</code> in the database. The next validation request for any of those keys will reject them. Authorino may cache validation results briefly; revocation is effective as soon as the cache expires.</p>
+<p>This updates the status of all API keys belonging to the specified user to <code>revoked</code> in the writable database. Validation rejects them after PostgreSQL replication lag when a read replica is configured, plus any brief Authorino cache delay. Without a read replica, the next validation request rejects them directly from the primary.</p>
 <h3 id="revoking-all-keys-for-a-subscription">Revoking All Keys for a Subscription</h3>
 <p>Revoke every active API key bound to a specific MaaSSubscription. This is useful when decommissioning a subscription or rotating all credentials for a particular access tier:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>curl<span class="w"> </span>-sS<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">&quot;</span><span class="si">${</span><span class="nv">MAAS_API_URL</span><span class="si">}</span><span class="s2">/maas-api/v1/api-keys/bulk-revoke&quot;</span><span class="w"> </span><span class="se">\</span>
@@ -3638,12 +3770,12 @@
 <tr>
 <td><code>username</code></td>
 <td>Optional (at least one of <code>username</code> or <code>subscription</code> must be provided)</td>
-<td>Target user whose keys should be revoked. Regular users can only specify their own username; specifying another user requires admin privileges.</td>
+<td>Target user whose keys should be revoked. Regular users can only specify their own username; specifying another user requires platform-admin or organization-admin authorization.</td>
 </tr>
 <tr>
 <td><code>subscription</code></td>
 <td>Optional (at least one of <code>username</code> or <code>subscription</code> must be provided)</td>
-<td>MaaSSubscription name whose bound keys should be revoked. Admin-only.</td>
+<td>MaaSSubscription name or <code>namespace/name</code> alias whose bound keys should be revoked. Requires platform-admin authorization, or delegated authorization for that subscription.</td>
 </tr>
 <tr>
 <td><code>dryRun</code></td>
@@ -3655,7 +3787,7 @@
 <h3 id="authorization">Authorization</h3>
 <div class="admonition warning">
 <p class="admonition-title">Administrative privilege required</p>
-<p>Subscription-scoped and cross-user revocation require admin privileges. Regular users can only revoke their own keys via <code>DELETE /v1/api-keys/{id}</code> or bulk revoke with their own username.</p>
+<p>Subscription-scoped revocation requires platform-admin authorization or delegated subscription-admin authorization. Cross-user revocation requires platform-admin authorization, or delegated organization-admin authorization. A username-only delegated request is constrained to subscriptions in the administrator's organization and cannot affect another organization. Regular users can only revoke their own keys via <code>DELETE /v1/api-keys/{id}</code> or bulk revoke with their own username.</p>
 </div>
 <h3 id="use-cases">Use Cases</h3>
 <ul>
@@ -3682,7 +3814,7 @@
 <p>Expired ephemeral keys are automatically deleted from the database by a <strong>CronJob</strong> (<code>maas-api-key-cleanup</code>) that runs every 15 minutes. This prevents unbounded accumulation of expired short-lived credentials.</p>
 <h3 id="how-it-works">How It Works</h3>
 <ol>
-<li>The CronJob sends <code>POST /internal/v1/api-keys/cleanup</code> to the maas-api Service</li>
+<li>The CronJob reads its projected <code>maas-api-cleanup</code> ServiceAccount token and sends an authenticated <code>POST /internal/v1/api-keys/cleanup</code> request to the maas-api Service</li>
 <li>The endpoint deletes ephemeral keys that expired <strong>more than 30 minutes ago</strong> (grace period)</li>
 <li>Regular (non-ephemeral) keys are <strong>never</strong> deleted by cleanup — they remain until manually revoked</li>
 </ol>
@@ -3692,8 +3824,8 @@
 <p>The cleanup endpoint is cluster-internal only:</p>
 <ul>
 <li>It is registered under <code>/internal/v1/</code> and is <strong>not exposed</strong> on the external Service or Route</li>
-<li>A <code>NetworkPolicy</code> (<code>maas-api-cleanup-restrict</code>) restricts cleanup pods to communicate only with <code>maas-api:8080</code> and DNS</li>
-<li>No authentication is required on the endpoint itself — access control is enforced at the network layer</li>
+<li>Requests must present a bearer token for the <code>maas-api-cleanup</code> ServiceAccount; maas-api validates it with a Kubernetes <code>TokenReview</code> and rejects any other caller, so authentication is required at the endpoint itself</li>
+<li>A <code>NetworkPolicy</code> (<code>maas-api-cleanup-restrict</code>) further restricts cleanup pods to communicate only with <code>maas-api</code> and DNS, as defense in depth — it is not the sole access control</li>
 </ul>
 <h3 id="troubleshooting-cleanup">Troubleshooting Cleanup</h3>
 <p><strong>Check CronJob status:</strong></p>
@@ -3739,7 +3871,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="August 10, 2026 19:43:52 UTC">August 10, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 9, 2026 17:27:15 UTC">November 9, 2026</span>
   </span>
 
     

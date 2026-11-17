@@ -691,6 +691,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../migration/upgrade-to-3.6/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Upgrade to 3.6
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2010,6 +2038,56 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#automatic-infrastructure-and-tenant-namespace-labeling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Automatic infrastructure and tenant namespace labeling
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Automatic infrastructure and tenant namespace labeling">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#how-it-works" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How it works
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#conflict-errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Conflict errors
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#limitations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Limitations
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#maas-integration" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2495,6 +2573,34 @@
     
   
     Setup
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../observability/otel-json-stdout/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OTel JSON stdout
   
 
     
@@ -3530,6 +3636,56 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#automatic-infrastructure-and-tenant-namespace-labeling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Automatic infrastructure and tenant namespace labeling
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Automatic infrastructure and tenant namespace labeling">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#how-it-works" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How it works
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#conflict-errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Conflict errors
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#limitations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Limitations
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#maas-integration" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3581,7 +3737,7 @@ and troubleshooting guidance for common failure modes.</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="#clusterip-gateway-with-openshift-route-re-encrypt">ClusterIP + Route re-encrypt</a></td>
+<td><a href="#clusterip-gateway-with-openshift-route-re-encrypt">ClusterIP + Route re-encrypt</a> (ocproute mode)</td>
 <td>Dev / Lab / Production</td>
 <td>ClusterIP Gateway Service fronted by an OpenShift Route with re-encrypt TLS; no external LoadBalancer required</td>
 </tr>
@@ -3819,10 +3975,13 @@ cluster domain with:</p>
 </code></pre></div>
 </div>
 <h4 id="5-httproute">5. HTTPRoute</h4>
-<p>Attach workloads to the Gateway. The Gateway <code>allowedRoutes</code> uses a label selector —
-label each namespace that needs to attach HTTPRoutes before applying:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Replace &lt;application-namespace&gt; with opendatahub or redhat-ods-applications</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>oc<span class="w"> </span>label<span class="w"> </span>namespace<span class="w"> </span>&lt;application-namespace&gt;<span class="w"> </span>maas.opendatahub.io/gateway-access<span class="o">=</span><span class="nb">true</span><span class="w"> </span>--overwrite
+<p>Attach workloads to the Gateway. The Gateway <code>allowedRoutes</code> uses a label selector.
+The controller automatically labels the infrastructure namespace and each tenant
+namespace (see
+<a href="#automatic-infrastructure-and-tenant-namespace-labeling">Automatic infrastructure and tenant namespace labeling</a>).
+Label any additional namespaces (e.g. model namespaces) manually:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Label model namespaces that need to attach HTTPRoutes</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>oc<span class="w"> </span>label<span class="w"> </span>namespace<span class="w"> </span>&lt;model-namespace&gt;<span class="w"> </span>maas.opendatahub.io/gateway-access<span class="o">=</span><span class="nb">true</span><span class="w"> </span>--overwrite
 </code></pre></div>
 <p>This example routes all traffic to <code>maas-api</code>:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">gateway.networking.k8s.io/v1</span>
@@ -3941,6 +4100,60 @@ maas-controller.</p>
 </tr>
 </tbody>
 </table>
+<h2 id="automatic-infrastructure-and-tenant-namespace-labeling">Automatic infrastructure and tenant namespace labeling</h2>
+<p>When a Gateway uses <code>allowedRoutes.namespaces.from: Selector</code> with <code>matchLabels</code>,
+the MaaS controller automatically applies those labels to:</p>
+<ul>
+<li>the infrastructure namespace, where the <code>maas-api-route</code> HTTPRoutes live;</li>
+<li>the namespace of the AITenant that uses the Gateway (<code>ai-tenant-&lt;name&gt;</code>, or
+  <code>models-as-a-service</code> for the default tenant), where ai-gateway-controller
+  creates the HTTPRoutes of tenant-local ExternalModels.</li>
+</ul>
+<p>This ensures the Gateway accepts these routes without manual labeling. Other
+model namespaces still require manual labeling.</p>
+<h3 id="how-it-works">How it works</h3>
+<p>Each time an AITenant is reconciled, the controller reads the Gateway's listener
+<code>matchLabels</code> and applies them to the infra namespace and to the tenant
+namespace. An annotation (<code>maas.opendatahub.io/gateway-selector-labels</code>) on
+each namespace tracks which gateway owns each label so that labels can be
+cleaned up when a tenant is deleted or a gateway's selector changes. Deleting an
+AITenant keeps its tenant namespace but removes the labels its Gateway owned
+there.</p>
+<p>When multiple gateways share the same label (e.g. both use
+<code>maas-gateway-access=true</code>), all are recorded as co-owners. Deleting one
+tenant does not remove a label that another tenant's gateway still requires.</p>
+<p>The controller also watches for Gateway spec changes and re-reconciles the
+affected AITenants automatically.</p>
+<h3 id="conflict-errors">Conflict errors</h3>
+<p>Two situations produce reconciliation errors visible in the AITenant status
+(condition <code>type: Degraded</code>, <code>reason: InfraNamespaceLabelFailed</code>, or
+<code>reason: TenantNamespaceLabelFailed</code> when only the tenant namespace is affected):</p>
+<p><strong>Intra-gateway conflict:</strong> A single gateway has two listeners that disagree on a
+label value (e.g. listener <code>https</code> wants <code>env=prod</code> and listener <code>https-alt</code>
+wants <code>env=staging</code>). Fix the gateway so all listeners use the same value for
+each label key.</p>
+<p><strong>Cross-gateway conflict:</strong> Two gateways want different values for the same label
+key. For example, gateway-a set <code>env=prod</code> and gateway-b wants <code>env=staging</code>.
+Use distinct label keys per gateway (e.g. <code>gateway-a-access=true</code> and
+<code>gateway-b-access=true</code>) or ensure both use the same value.</p>
+<p>A co-owner cannot change a shared label's value while other gateways still
+depend on the current value. The conflicting tenant's AITenant status reports
+which gateway owns the contested label.</p>
+<h3 id="limitations">Limitations</h3>
+<ul>
+<li>Only <code>matchLabels</code> is supported. Gateways using <code>matchExpressions</code> require
+  manual namespace configuration.</li>
+<li>The controller does not label model namespaces — only the infrastructure
+  namespace and the tenant namespace.</li>
+<li>Labels not selected by any managed Gateway are not tracked in the ownership
+  annotation. The controller does not manage or clean up those labels. Remove
+  them manually if they are no longer needed:
+  <div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>oc<span class="w"> </span>label<span class="w"> </span>namespace<span class="w"> </span>&lt;infra-namespace&gt;<span class="w"> </span>&lt;label-key&gt;-
+</code></pre></div></li>
+<li>If an existing label on the infrastructure or tenant namespace conflicts
+  with a gateway's desired value, the controller rejects the reconciliation
+  rather than overwriting it. Resolve the conflict manually before retrying.</li>
+</ul>
 <h2 id="maas-integration">MaaS integration</h2>
 <p>After deploying a gateway pattern, complete the MaaS-specific steps:</p>
 <ol>
@@ -3986,7 +4199,7 @@ maas-controller.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="August 4, 2026 16:33:01 UTC">August 4, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 4, 2026 22:40:05 UTC">November 4, 2026</span>
   </span>
 
     
